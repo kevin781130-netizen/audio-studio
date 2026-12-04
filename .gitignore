@@ -1,0 +1,7 @@
+/third_party/
+/build/
+/dist/
+/.xmake/
+/.venv/
+__pycache__/
+.DS_Store

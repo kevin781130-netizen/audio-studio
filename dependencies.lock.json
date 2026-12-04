@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "dependencies": [
+    {
+      "name": "amplitude",
+      "repository": "https://github.com/AmplitudeAudio/sdk.git",
+      "commit": "2a832409f2b3830406873a7cb6bb36d5b4bba032",
+      "source_ref": "develop",
+      "license": "Apache-2.0",
+      "status": "development snapshot; no stable release verified"
+    },
+    {
+      "name": "imgui",
+      "repository": "https://github.com/ocornut/imgui.git",
+      "commit": "144727fad6ded3055d388dadc4072c9c25ee1891",
+      "source_ref": "v1.93.1-docking",
+      "license": "MIT"
+    },
+    {
+      "name": "sdl",
+      "repository": "https://github.com/libsdl-org/SDL.git",
+      "commit": "4efb4a0d95e8187a77f2574d197e6843e483c5bf",
+      "source_ref": "release-3.4.22",
+      "license": "Zlib"
+    },
+    {
+      "name": "godot-cpp",
+      "repository": "https://github.com/godotengine/godot-cpp.git",
+      "commit": "fbbf9ec4efd8f1055d00edb8d926eef8ba4c2cce",
+      "source_ref": "godot-4.3-stable",
+      "license": "MIT",
+      "status": "candidate for Godot 4.3 compatibility; validate before bridge"
+    }
+  ]
+}
