@@ -46,8 +46,9 @@ def main():
         print(result.stdout, flush=True)
         print(result.stderr, file=sys.stderr, flush=True)
         result.check_returncode()
-        if "ADAPTER_LIFECYCLE_PASS (null driver)" not in result.stdout.splitlines():
-            raise RuntimeError("Native adapter pass marker missing")
+        for marker in ("ADAPTER_LIFECYCLE_PASS (null driver)", "ADAPTER_BANK_EVENT_PASS (null driver)"):
+            if marker not in result.stdout.splitlines():
+                raise RuntimeError(f"Native adapter pass marker missing: {marker}")
     finally:
         build_file.write_bytes(original)
 

@@ -1,0 +1,9 @@
+# Knife 11 — bank and event adapter
+
+Prerequisite: [Knife 10 native CI](https://github.com/kevin781130-netizen/audio-studio/actions/runs/47288257902) passed the lifecycle marker on Windows x64. Build took 337.297 s.
+
+Use the pinned SDK's bank loading and event execution. No second runtime or bank compiler. Bank names are single .ambank filenames under soundbanks/. Compiled assets must be trusted and have unique bank IDs and canonical filenames (no aliases). This layer is not a FlatBuffers validator. Duplicate exact bank names reject rather than increment the SDK refcount. Loading waits synchronously for SDK asset jobs on the owner thread; task completion is not proof that each asset decoded successfully. Do not call from a real-time callback. Blocking loader timeout/recovery and malformed assets remain unverified.
+
+Events return nonzero adapter-local tokens, monotonically increasing across reinitializations of the same adapter. One persistent preview entity (ID 1), at most 256 tracked active events. No per-emitter spatial API yet. Cancel means native EventCanceler::Cancel, not reversal of already-applied actions or proof of speaker silence. Completed tokens are pruned. Unloading any bank rejects while any tracked event is active; residual native event instances are cleared first. Shutdown clears native event handles before allocator teardown.
+
+Regression: prior lifecycle tests plus missing/duplicate bank, unload/reload, invalid event, actual bus mute side effect through a real SDK event, active-event unload rejection, cancellation, natural completion and live-event shutdown. The test reads the native bus state independently of the adapter. It is not a speaker-output or waveform test. Two play errors in Knife 09 remain uninvestigated; this gate does not resolve them. New CI is pending until the explicit markers are observed. No macOS or hardware qualification.
