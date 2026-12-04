@@ -128,7 +128,7 @@ void draw_status_bar() {
     ImGui::End();
 }
 void draw_frame(StudioState& state) {
-    ImGui::DockSpaceOverViewport(ImGui::GetMainViewport());
+    ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport());
     draw_toolbar(state); draw_project(state); draw_events(state); draw_mixer(state); draw_inspector(state); draw_status_bar();
 }
 int run(bool self_test) {
