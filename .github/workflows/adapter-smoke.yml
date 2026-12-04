@@ -1,9 +1,10 @@
-name: Adapter bank/event smoke (Windows x64)
+name: Adapter mixer/RTPC smoke (Windows x64)
 on:
   push:
     branches:
       - feat/knife-10-adapter
       - feat/knife-11-bank-event
+      - feat/knife-12-mixer-rtpc
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,6 +19,6 @@ jobs:
       - uses: xmake-io/github-action-setup-xmake@3a1a5dddfc7fa625d9a698738334bf55655a861a
         with:
           xmake-version: '3.1.3'
-      - name: Build and run adapter lifecycle and bank/event tests
+      - name: Build and run adapter lifecycle, bank/event and mixer/RTPC tests
         shell: pwsh
         run: python scripts/adapter_smoke.py

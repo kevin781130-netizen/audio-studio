@@ -172,6 +172,56 @@ bool AudioAdapter::stop_event(std::uint64_t token) {
     return true;
 }
 
+bool AudioAdapter::set_bus_gain(const std::string& name, float gain) {
+    if (!ready() || name.empty() || !std::isfinite(gain) || gain < 0.0f || gain > 1.0f)
+        return false;
+    const auto bus = am::Engine::GetInstance()->FindBus(name);
+    if (!bus.Valid()) return false;
+    // Trusted compiled bus definitions must specify a registered fader.
+    bus.SetGain(gain);
+    return true;
+}
+
+bool AudioAdapter::set_bus_mute(const std::string& name, bool muted) {
+    if (!ready() || name.empty()) return false;
+    const auto bus = am::Engine::GetInstance()->FindBus(name);
+    if (!bus.Valid()) return false;
+    bus.SetMute(muted);
+    return true;
+}
+
+std::optional<BusState> AudioAdapter::get_bus_state(const std::string& name) const {
+    if (!ready() || name.empty()) return std::nullopt;
+    const auto bus = am::Engine::GetInstance()->FindBus(name);
+    if (!bus.Valid()) return std::nullopt;
+    return BusState{bus.GetGain(), bus.GetFinalGain(), bus.IsMuted()};
+}
+
+bool AudioAdapter::set_rtpc(const std::string& name, double value) {
+    if (!ready() || name.empty() || !std::isfinite(value)) return false;
+    auto* engine = am::Engine::GetInstance();
+    const auto rtpc = engine->GetRtpcHandle(name);
+    if (!rtpc || value < rtpc->GetMinValue() || value > rtpc->GetMaxValue()) return false;
+    engine->SetRtpcValue(rtpc, value);
+    return true;
+}
+
+bool AudioAdapter::reset_rtpc(const std::string& name) {
+    if (!ready() || name.empty()) return false;
+    const auto rtpc = am::Engine::GetInstance()->GetRtpcHandle(name);
+    if (!rtpc) return false;
+    rtpc->Reset();
+    return true;
+}
+
+std::optional<RtpcState> AudioAdapter::get_rtpc_state(const std::string& name) const {
+    if (!ready() || name.empty()) return std::nullopt;
+    const auto rtpc = am::Engine::GetInstance()->GetRtpcHandle(name);
+    if (!rtpc) return std::nullopt;
+    return RtpcState{rtpc->GetValue(), rtpc->GetMinValue(), rtpc->GetMaxValue(),
+                     rtpc->GetDefaultValue()};
+}
+
 bool AudioAdapter::shutdown() {
     return on_owner_thread() && release();
 }

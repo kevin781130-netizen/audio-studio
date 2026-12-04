@@ -46,7 +46,8 @@ def main():
         print(result.stdout, flush=True)
         print(result.stderr, file=sys.stderr, flush=True)
         result.check_returncode()
-        for marker in ("ADAPTER_LIFECYCLE_PASS (null driver)", "ADAPTER_BANK_EVENT_PASS (null driver)"):
+        for marker in ("ADAPTER_LIFECYCLE_PASS (null driver)", "ADAPTER_BANK_EVENT_PASS (null driver)",
+                       "ADAPTER_MIXER_RTPC_PASS (null driver)"):
             if marker not in result.stdout.splitlines():
                 raise RuntimeError(f"Native adapter pass marker missing: {marker}")
     finally:

@@ -3,10 +3,24 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 #include <thread>
 
 namespace audio_studio {
+
+struct BusState {
+    float gain;
+    float final_gain;
+    bool muted;
+};
+
+struct RtpcState {
+    double value;
+    double minimum;
+    double maximum;
+    double default_value;
+};
 
 // All calls (including destruction) belong to the creating control thread.
 // The host must route UI/Agent commands to that thread; no audio callback calls.
@@ -33,6 +47,15 @@ public:
     std::uint64_t post_event(const std::string& name);
     bool event_running(std::uint64_t token) const;
     bool stop_event(std::uint64_t token);
+
+    // Linear gain [0, 1]; master means the named root bus, not a second gain stage.
+    bool set_bus_gain(const std::string& name, float gain);
+    bool set_bus_mute(const std::string& name, bool muted);
+    std::optional<BusState> get_bus_state(const std::string& name) const;
+    // Native asset range, not normalized; smoothing remains in the SDK.
+    bool set_rtpc(const std::string& name, double value);
+    bool reset_rtpc(const std::string& name);
+    std::optional<RtpcState> get_rtpc_state(const std::string& name) const;
 
 private:
     struct EventState;

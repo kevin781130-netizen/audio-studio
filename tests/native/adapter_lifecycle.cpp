@@ -83,5 +83,72 @@ int main(int argc, char** argv) {
     REQUIRE(first.unload_bank("tests.init.ambank"));
     REQUIRE(first.shutdown());
     std::cout << "ADAPTER_BANK_EVENT_PASS (null driver)\n";
+
+    REQUIRE(!first.get_bus_state("master"));
+    REQUIRE(!first.set_bus_gain("master", 0.5f));
+    REQUIRE(!first.get_rtpc_state("rtpc_player_height"));
+    REQUIRE(first.initialize(assets, "tests.config.amconfig"));
+    REQUIRE(!first.get_bus_state("missing"));
+    REQUIRE(!first.set_bus_mute("missing", true));
+    REQUIRE(!first.set_bus_gain("master", -0.1f));
+    REQUIRE(!first.set_bus_gain("master", 1.1f));
+    REQUIRE(!first.set_bus_gain("master", std::numeric_limits<float>::quiet_NaN()));
+    REQUIRE(first.set_bus_gain("master", 0.5f));
+    REQUIRE(first.set_bus_gain("environment", 0.5f));
+    REQUIRE(first.update(16.0));
+    {
+        const auto native = am::Engine::GetInstance()->FindBus("environment");
+        const auto state = first.get_bus_state("environment");
+        REQUIRE(native.Valid() && state.has_value());
+        REQUIRE(std::abs(native.GetGain() - 0.5f) < 0.0001f);
+        REQUIRE(std::abs(state->gain - 0.5f) < 0.0001f);
+        // Authored gain 0.25 * parent gain 0.5 * user gain 0.5.
+        REQUIRE(std::abs(state->final_gain - 0.0625f) < 0.0001f);
+        REQUIRE(first.set_bus_mute("environment", true));
+        REQUIRE(native.IsMuted());
+        REQUIRE(first.get_bus_state("environment")->muted);
+        REQUIRE(first.get_bus_state("environment")->final_gain == 0.0f);
+        REQUIRE(first.set_bus_mute("environment", false));
+        REQUIRE(!native.IsMuted());
+    }
+    REQUIRE(!first.set_rtpc("rtpc_player_height", 50.0));
+    REQUIRE(first.load_bank("tests.init.ambank"));
+    REQUIRE(!first.get_rtpc_state("missing"));
+    REQUIRE(!first.reset_rtpc("missing"));
+    REQUIRE(!first.set_rtpc("rtpc_player_height", -1.0));
+    REQUIRE(!first.set_rtpc("rtpc_player_height", 101.0));
+    REQUIRE(!first.set_rtpc("rtpc_player_height", std::numeric_limits<double>::infinity()));
+    REQUIRE(first.set_rtpc("rtpc_player_height", 42.0));
+    {
+        const auto native = am::Engine::GetInstance()->GetRtpcHandle("rtpc_player_height");
+        const auto state = first.get_rtpc_state("rtpc_player_height");
+        REQUIRE(native && state.has_value());
+        REQUIRE(native->GetValue() == 42.0 && state->value == 42.0);
+        REQUIRE(state->minimum == 0.0 && state->maximum == 100.0 && state->default_value == 0.0);
+        REQUIRE(first.reset_rtpc("rtpc_player_height"));
+        REQUIRE(native->GetValue() == 0.0);
+    }
+    REQUIRE(first.set_rtpc("wind_force", 100.0));
+    REQUIRE(first.get_rtpc_state("wind_force")->value == 0.0);
+    for (int i = 0; i < 5; ++i) REQUIRE(first.update(100.0));
+    const auto intermediate = first.get_rtpc_state("wind_force")->value;
+    REQUIRE(intermediate > 0.0 && intermediate < 100.0);
+    for (int i = 0; i < 7; ++i) REQUIRE(first.update(100.0));
+    REQUIRE(std::abs(first.get_rtpc_state("wind_force")->value - 100.0) < 0.001);
+    bool mixer_thread_rejected = false;
+    std::thread mixer_other([&] {
+        mixer_thread_rejected = !first.set_bus_gain("master", 0.1f) &&
+            !first.get_bus_state("master") && !first.set_bus_mute("master", true) &&
+            !first.set_rtpc("wind_force", 0.0) && !first.get_rtpc_state("wind_force") &&
+            !first.reset_rtpc("wind_force");
+    });
+    mixer_other.join();
+    REQUIRE(mixer_thread_rejected);
+    REQUIRE(first.unload_bank("tests.init.ambank"));
+    REQUIRE(!first.get_rtpc_state("wind_force"));
+    REQUIRE(!first.set_rtpc("wind_force", 1.0));
+    REQUIRE(first.shutdown());
+    REQUIRE(!first.get_bus_state("master"));
+    std::cout << "ADAPTER_MIXER_RTPC_PASS (null driver)\n";
     return 0;
 }
