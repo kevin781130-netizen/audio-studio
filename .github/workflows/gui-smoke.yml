@@ -1,0 +1,19 @@
+name: Studio GUI smoke (Windows x64)
+on:
+  push:
+    branches:
+      - feat/knife-13-studio-gui
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gui-smoke:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - name: Build and render GUI headlessly
+        shell: pwsh
+        run: python scripts/gui_smoke.py
