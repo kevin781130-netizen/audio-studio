@@ -1,0 +1,9 @@
+# Knife 10 — native lifecycle adapter
+
+Prerequisite: [Knife 09 CI](https://github.com/kevin781130-netizen/audio-studio/actions/runs/47283371275), Windows x64 native SDK build, 5/5 upstream tests passed. The event and queued-shutdown cases emitted failed-play diagnostics despite their assertions passing; neither proves audible event output. The fixture uses the null driver. MSVC emitted C4005 macro redefinition warnings in upstream tests. Do not claim a clean production build.
+
+Scope: initialize, frame update (milliseconds), shutdown, ready, one SDK owner per process when all consumers link this single adapter instance. The creating control thread must own every call and destruction; other calls reject, wrong-thread destruction terminates. No callbacks or command queue yet. The adapter rejects an externally initialized memory manager. Do not directly call SDK APIs in other host components. Future host integration must ensure only one linked runtime/adapter per process. No bank/event/mixer features in this knife.
+
+Uses pinned public Engine/MemoryManager/DiskFileSystem APIs and the upstream compiled null-driver fixture. Temporary local XMake target overlay restored by the runner; no changes to upstream C++ or tracked dependency sources. CI invokes the actual native binary. Acceptance includes duplicate owners, invalid config path, update validation, wrong-thread calls, idempotent shutdown and restart. The test has not passed until CI reports success and the explicit marker.
+
+Known limits: hardware output, macOS builds, bad compiled config recovery, asynchronous filesystem support, command queue and real-time behavior remain unverified. This implementation only supports DiskFileSystem, whose pinned open and close are synchronous. Transitive dependencies remain incompletely locked.
